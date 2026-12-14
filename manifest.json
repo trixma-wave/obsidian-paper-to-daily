@@ -1,7 +1,7 @@
 {
 	"id": "paper-to-daily",
 	"name": "Paper to Daily",
-	"version": "1.0.2",
+	"version": "1.0.3",
 	"minAppVersion": "1.11.4",
 	"description": "Fotografa appunti scritti a mano e aggiungili alla daily note: OCR (Azure Document Intelligence) + correzione con LLM.",
 	"author": "Valerio Turri",

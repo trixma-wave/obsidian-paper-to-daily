@@ -25,6 +25,8 @@ export interface PaperToDailySettings {
 	heading: string;
 	entryTemplate: string;
 	saveImage: boolean;
+	archiveMaxSide: number; // 0 = save the image as sent to OCR
+	archiveQuality: number;
 	imageEmbedWidth: number;
 	showPreview: boolean;
 	openDailyAfter: boolean;
@@ -62,6 +64,8 @@ export const DEFAULT_SETTINGS: PaperToDailySettings = {
 	heading: "## Note cartacee",
 	entryTemplate: "### {{time}}\n{{text}}\n\n{{image}}",
 	saveImage: true,
+	archiveMaxSide: 1600,
+	archiveQuality: 0.65,
 	imageEmbedWidth: 400,
 	showPreview: true,
 	openDailyAfter: true,

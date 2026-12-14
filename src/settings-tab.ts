@@ -217,6 +217,24 @@ export class PaperToDailySettingTab extends PluginSettingTab {
 				}),
 			);
 
+		new Setting(containerEl)
+			.setName("Dimensione della foto salvata")
+			.setDesc("L'OCR e l'LLM ricevono sempre la foto a piena risoluzione; questa è solo la copia che resta nel vault.")
+			.addDropdown((d) =>
+				d
+					.addOptions({
+						"1600": "Ridotta — 1600 px (~130 KB)",
+						"1280": "Piccola — 1280 px (~80 KB)",
+						"0": "Originale — come inviata all'OCR (~900 KB)",
+					})
+					.setValue(String(s.archiveMaxSide))
+					.onChange(async (v) => {
+						s.archiveMaxSide = parseInt(v, 10);
+						s.archiveQuality = s.archiveMaxSide === 1280 ? 0.6 : 0.65;
+						await this.plugin.saveSettings();
+					}),
+			);
+
 		new Setting(containerEl).setName("Larghezza immagine incorporata (px)").addText((t) =>
 			t.setValue(String(s.imageEmbedWidth)).onChange(async (v) => {
 				const n = parseInt(v, 10);

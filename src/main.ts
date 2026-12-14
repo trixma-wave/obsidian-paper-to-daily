@@ -1,6 +1,6 @@
 import { moment, normalizePath, Notice, Platform, Plugin, TFile } from "obsidian";
 import { ensureFolder, getOrCreateDailyNote } from "./daily";
-import { fileExtensionFor, PreparedImage, prepareImage } from "./image";
+import { archiveCopy, fileExtensionFor, PreparedImage, prepareImage } from "./image";
 import { CorrectionInput, correctWithAnthropic, correctWithOpenAiCompatible } from "./llm";
 import { insertUnderHeading, lineOfLastOccurrence, renderEntry } from "./markdown";
 import { azureRead, OcrPage } from "./ocr";
@@ -198,7 +198,7 @@ export default class PaperToDailyPlugin extends Plugin {
 		const stamp = moment().format("YYYYMMDD-HHmmss");
 		const out: string[] = [];
 		for (let i = 0; i < images.length; i++) {
-			const im = images[i];
+			const im = await archiveCopy(images[i], this.settings.archiveMaxSide, this.settings.archiveQuality);
 			const suffix = images.length > 1 ? `-p${i + 1}` : "";
 			const filename = `carta-${stamp}${suffix}.${fileExtensionFor(im.mime)}`;
 			const path = normalizePath(await this.app.fileManager.getAvailablePathForAttachment(filename, daily.path));

@@ -108,3 +108,35 @@ export function fileExtensionFor(mime: string): string {
 			return "jpg";
 	}
 }
+
+/**
+ * Smaller JPEG copy for saving in the vault (OCR/LLM still get the full image).
+ * maxSide <= 0 keeps the image as sent. Falls back to the original bytes if it can't be decoded.
+ */
+export async function archiveCopy(
+	im: PreparedImage,
+	maxSide: number,
+	quality: number,
+): Promise<{ data: ArrayBuffer; mime: string }> {
+	if (maxSide <= 0) return { data: im.data, mime: im.mime };
+	try {
+		const img = await loadImage(im.objectUrl);
+		const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+		const w = Math.max(1, Math.round(img.naturalWidth * scale));
+		const h = Math.max(1, Math.round(img.naturalHeight * scale));
+		const canvas = document.createElement("canvas");
+		canvas.width = w;
+		canvas.height = h;
+		const ctx = canvas.getContext("2d");
+		if (!ctx) throw new Error("Canvas 2D non disponibile");
+		ctx.fillStyle = "#ffffff";
+		ctx.fillRect(0, 0, w, h);
+		ctx.imageSmoothingQuality = "high";
+		ctx.drawImage(img, 0, 0, w, h);
+		const blob = await canvasToJpeg(canvas, quality);
+		if (blob.size >= im.data.byteLength) return { data: im.data, mime: im.mime };
+		return { data: await blob.arrayBuffer(), mime: "image/jpeg" };
+	} catch {
+		return { data: im.data, mime: im.mime };
+	}
+}

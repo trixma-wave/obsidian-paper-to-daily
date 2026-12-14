@@ -167,6 +167,9 @@ window.runE2E = async () => {
 		const txt = app.vault.text(p);
 		const att = Array.from(app.vault.files.keys()).filter((k) => k.startsWith("Allegati/Carta/carta-"));
 		assert(att.length === 1 && att[0].endsWith(".jpg"), `attachments: ${att}`);
+		const saved = app.vault.contents.get(att[0]) as ArrayBuffer;
+		const bmp = await createImageBitmap(new Blob([saved], { type: "image/jpeg" }));
+		assert(Math.max(bmp.width, bmp.height) === 1600, `saved copy is ${bmp.width}x${bmp.height}, expected long side 1600`);
 		const name = att[0].split("/").pop();
 		const re = new RegExp(
 			`## Note cartacee\\n\\n### \\d\\d:\\d\\d\\n${LLM_TEXT.replace(/[[\]]/g, "\\$&")}\\n\\n!\\[\\[${name}\\|400\\]\\]\\n\\n## Riflessioni`,
@@ -192,6 +195,15 @@ window.runE2E = async () => {
 		again.openDailyAfter = false; // user turns it off after migration
 		await plugin.loadSettings();
 		assert(plugin.settings.openDailyAfter === false, "user choice after migration must be kept");
+	});
+
+	await test("flow: archive size 'Originale' keeps the image as sent (2400 px)", async () => {
+		const { app, run } = await setup({ archiveMaxSide: 0 });
+		http.handler = defaultHandler();
+		await run([await photo()]);
+		const att = Array.from(app.vault.files.keys()).find((k) => k.startsWith("Allegati/Carta/carta-"))!;
+		const bmp = await createImageBitmap(new Blob([app.vault.contents.get(att) as ArrayBuffer], { type: "image/jpeg" }));
+		assert(Math.max(bmp.width, bmp.height) === 2400, `${bmp.width}x${bmp.height}`);
 	});
 
 	await test("flow: second capture is appended after the first, same section", async () => {
