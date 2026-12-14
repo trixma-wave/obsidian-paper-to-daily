@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { http, makeApp, moment, TFile, TFolder } from "obsidian";
 import { getDailyConfig, getOrCreateDailyNote } from "../src/daily";
 import { buildSystemPrompt, buildUserText, cleanLlmOutput, correctWithAnthropic, correctWithOpenAiCompatible } from "../src/llm";
-import { applyDailyTemplate, insertUnderHeading, renderEntry } from "../src/markdown";
+import { applyDailyTemplate, insertUnderHeading, lineOfLastOccurrence, renderEntry } from "../src/markdown";
 import { azureRead, DI_API_VERSION } from "../src/ocr";
 import { DEFAULT_SETTINGS } from "../src/settings";
 import type { PreparedImage } from "../src/image";
@@ -84,6 +84,12 @@ test("renderEntry: no image → no trailing blank lines", () => {
 test("renderEntry: with image and unknown placeholder kept", () => {
 	const out = renderEntry("{{time}} {{foo}}\n{{text}}\n\n{{image}}", { text: "t", time: "1", image: "![[a.jpg|400]]" });
 	assert.equal(out, "1 {{foo}}\nt\n\n![[a.jpg|400]]");
+});
+
+test("lineOfLastOccurrence", () => {
+	assert.equal(lineOfLastOccurrence("a\nb\n### 09:00\nx\n\n### 09:00\nx\n", "### 09:00\nx"), 5);
+	assert.equal(lineOfLastOccurrence("abc", "zzz"), -1);
+	assert.equal(lineOfLastOccurrence("### 1\nx", "### 1"), 0);
 });
 
 test("applyDailyTemplate", () => {

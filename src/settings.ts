@@ -1,6 +1,8 @@
 export type LlmProvider = "anthropic" | "openai" | "none";
 
 export interface PaperToDailySettings {
+	settingsVersion: number;
+
 	// OCR — Azure Document Intelligence (prebuilt-read)
 	azureEndpoint: string;
 	azureKeySecret: string; // name of the secret in Obsidian Keychain
@@ -36,7 +38,11 @@ export interface PaperToDailySettings {
 	fallbackFormat: string;
 }
 
+export const SETTINGS_VERSION = 2;
+
 export const DEFAULT_SETTINGS: PaperToDailySettings = {
+	settingsVersion: SETTINGS_VERSION,
+
 	azureEndpoint: "",
 	azureKeySecret: "",
 	ocrLocale: "",
@@ -58,7 +64,7 @@ export const DEFAULT_SETTINGS: PaperToDailySettings = {
 	saveImage: true,
 	imageEmbedWidth: 400,
 	showPreview: true,
-	openDailyAfter: false,
+	openDailyAfter: true,
 
 	maxImageSide: 2400,
 	jpegQuality: 0.85,

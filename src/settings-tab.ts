@@ -235,7 +235,10 @@ export class PaperToDailySettingTab extends PluginSettingTab {
 				}),
 			);
 
-		new Setting(containerEl).setName("Apri la daily note al termine").addToggle((tg) =>
+		new Setting(containerEl)
+			.setName("Apri la daily note al termine")
+			.setDesc("Apre la daily note e scorre fino alla voce appena aggiunta.")
+			.addToggle((tg) =>
 			tg.setValue(s.openDailyAfter).onChange(async (v) => {
 				s.openDailyAfter = v;
 				await this.plugin.saveSettings();

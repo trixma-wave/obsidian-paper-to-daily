@@ -2,10 +2,10 @@ import { moment, normalizePath, Notice, Platform, Plugin, TFile } from "obsidian
 import { ensureFolder, getOrCreateDailyNote } from "./daily";
 import { fileExtensionFor, PreparedImage, prepareImage } from "./image";
 import { CorrectionInput, correctWithAnthropic, correctWithOpenAiCompatible } from "./llm";
-import { insertUnderHeading, renderEntry } from "./markdown";
+import { insertUnderHeading, lineOfLastOccurrence, renderEntry } from "./markdown";
 import { azureRead, OcrPage } from "./ocr";
 import { ReviewModal } from "./review-modal";
-import { DEFAULT_SETTINGS, PaperToDailySettings } from "./settings";
+import { DEFAULT_SETTINGS, PaperToDailySettings, SETTINGS_VERSION } from "./settings";
 import { PaperToDailySettingTab } from "./settings-tab";
 
 export default class PaperToDailyPlugin extends Plugin {
@@ -32,7 +32,14 @@ export default class PaperToDailyPlugin extends Plugin {
 	}
 
 	async loadSettings(): Promise<void> {
-		this.settings = Object.assign({}, DEFAULT_SETTINGS, await this.loadData());
+		const saved = (await this.loadData()) as Partial<PaperToDailySettings> | null;
+		this.settings = Object.assign({}, DEFAULT_SETTINGS, saved);
+		// v2 (1.0.2): opening the daily note after insert became the default; turn it on once for existing installs.
+		if (saved && (saved.settingsVersion ?? 1) < 2) {
+			this.settings.openDailyAfter = true;
+			this.settings.settingsVersion = SETTINGS_VERSION;
+			await this.saveData(this.settings);
+		}
 	}
 
 	async saveSettings(): Promise<void> {
@@ -167,10 +174,15 @@ export default class PaperToDailyPlugin extends Plugin {
 				date: now.format("YYYY-MM-DD"),
 				image: embeds.join("\n"),
 			});
-			await this.app.vault.process(daily, (content) => insertUnderHeading(content, s.heading, entry));
+			const updated = await this.app.vault.process(daily, (content) => insertUnderHeading(content, s.heading, entry));
 
 			new Notice(`✅ Aggiunto a ${daily.basename}`);
-			if (s.openDailyAfter) await this.app.workspace.getLeaf(false).openFile(daily);
+			if (s.openDailyAfter) {
+				const line = lineOfLastOccurrence(updated, entry);
+				await this.app.workspace
+					.getLeaf(false)
+					.openFile(daily, line >= 0 ? { eState: { line } } : undefined);
+			}
 		} catch (e) {
 			status.hide();
 			const msg = e instanceof Error ? e.message : String(e);

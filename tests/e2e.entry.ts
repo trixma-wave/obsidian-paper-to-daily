@@ -179,6 +179,19 @@ window.runE2E = async () => {
 		assert(body.messages[0].content[0].type === "image", "photo not sent to LLM");
 		assert(/Riunlone · Fabrlzio/.test(body.messages[0].content[1].text), "low-confidence hints missing: " + JSON.stringify(body.messages[0].content[1].text));
 		assert(notices.some((n) => n.startsWith("✅ Aggiunto a")), notices.join("|"));
+		assert(app.opened.length === 1 && app.opened[0].path === p, `opened: ${JSON.stringify(app.opened)}`);
+		const lines = txt.split("\n");
+		assert(/^### \d\d:\d\d$/.test(lines[app.opened[0].line ?? -1] ?? ""), `scroll line ${app.opened[0].line} -> ${lines[app.opened[0].line ?? 0]}`);
+	});
+
+	await test("settings migration: old install with openDailyAfter=false gets it turned on once", async () => {
+		const { plugin } = await setup({ openDailyAfter: false });
+		assert(plugin.settings.openDailyAfter === true && plugin.settings.settingsVersion === 2, JSON.stringify(plugin.settings));
+		// eslint-disable-next-line @typescript-eslint/no-explicit-any
+		const again = (plugin as any).data;
+		again.openDailyAfter = false; // user turns it off after migration
+		await plugin.loadSettings();
+		assert(plugin.settings.openDailyAfter === false, "user choice after migration must be kept");
 	});
 
 	await test("flow: second capture is appended after the first, same section", async () => {

@@ -87,3 +87,10 @@ export function applyDailyTemplate(
 		.replace(/\{\{\s*time\s*\}\}/gi, fmt("HH:mm"))
 		.replace(/\{\{\s*title\s*\}\}/gi, title);
 }
+
+/** 0-based line number where the last occurrence of `needle` starts, or -1. */
+export function lineOfLastOccurrence(content: string, needle: string): number {
+	const idx = content.lastIndexOf(needle);
+	if (idx < 0) return -1;
+	return content.slice(0, idx).split("\n").length - 1;
+}

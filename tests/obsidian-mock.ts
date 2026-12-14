@@ -255,7 +255,7 @@ export function makeApp(opts: {
 	attachmentFolder?: string;
 }) {
 	const vault = new FakeVault();
-	const opened: string[] = [];
+	const opened: { path: string; line?: number }[] = [];
 	const app = {
 		vault,
 		secretStorage: {
@@ -280,7 +280,9 @@ export function makeApp(opts: {
 			},
 		},
 		workspace: {
-			getLeaf: () => ({ openFile: async (f: TFile) => opened.push(f.path) }),
+			getLeaf: () => ({
+				openFile: async (f: TFile, st?: { eState?: { line?: number } }) => opened.push({ path: f.path, line: st?.eState?.line }),
+			}),
 		},
 		opened,
 	};
