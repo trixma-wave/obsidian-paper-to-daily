@@ -25,6 +25,7 @@ export interface PaperToDailySettings {
 	heading: string;
 	entryTemplate: string;
 	saveImage: boolean;
+	photoFolder: string; // "" = Obsidian's attachment folder
 	archiveMaxSide: number; // 0 = save the image as sent to OCR
 	archiveQuality: number;
 	imageEmbedWidth: number;
@@ -64,6 +65,7 @@ export const DEFAULT_SETTINGS: PaperToDailySettings = {
 	heading: "## Note cartacee",
 	entryTemplate: "### {{time}}\n{{text}}\n\n{{image}}",
 	saveImage: true,
+	photoFolder: "",
 	archiveMaxSide: 1600,
 	archiveQuality: 0.65,
 	imageEmbedWidth: 400,

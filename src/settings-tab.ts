@@ -218,6 +218,19 @@ export class PaperToDailySettingTab extends PluginSettingTab {
 			);
 
 		new Setting(containerEl)
+			.setName("Cartella delle foto")
+			.setDesc("Dove salvare le foto, es. 0000-00/Foto carta (creata se manca). Vuota = cartella allegati di Obsidian.")
+			.addText((t) =>
+				t
+					.setPlaceholder("cartella allegati di Obsidian")
+					.setValue(s.photoFolder)
+					.onChange(async (v) => {
+						s.photoFolder = v.trim().replace(/^\/+|\/+$/g, "");
+						await this.plugin.saveSettings();
+					}),
+			);
+
+		new Setting(containerEl)
 			.setName("Dimensione della foto salvata")
 			.setDesc("L'OCR e l'LLM ricevono sempre la foto a piena risoluzione; questa è solo la copia che resta nel vault.")
 			.addDropdown((d) =>

@@ -194,6 +194,21 @@ export default class PaperToDailyPlugin extends Plugin {
 		}
 	}
 
+	/** Plugin folder if set (created if missing, name made unique), otherwise Obsidian's attachment location. */
+	private async photoPath(filename: string, daily: TFile): Promise<string> {
+		const folder = this.settings.photoFolder.trim();
+		if (!folder) return normalizePath(await this.app.fileManager.getAvailablePathForAttachment(filename, daily.path));
+		await ensureFolder(this.app, normalizePath(folder));
+		const dot = filename.lastIndexOf(".");
+		const base = filename.slice(0, dot);
+		const ext = filename.slice(dot);
+		let candidate = normalizePath(`${folder}/${filename}`);
+		for (let n = 1; this.app.vault.getAbstractFileByPath(candidate); n++) {
+			candidate = normalizePath(`${folder}/${base} ${n}${ext}`);
+		}
+		return candidate;
+	}
+
 	private async saveImages(images: PreparedImage[], daily: TFile): Promise<string[]> {
 		const stamp = moment().format("YYYYMMDD-HHmmss");
 		const out: string[] = [];
@@ -201,7 +216,7 @@ export default class PaperToDailyPlugin extends Plugin {
 			const im = await archiveCopy(images[i], this.settings.archiveMaxSide, this.settings.archiveQuality);
 			const suffix = images.length > 1 ? `-p${i + 1}` : "";
 			const filename = `carta-${stamp}${suffix}.${fileExtensionFor(im.mime)}`;
-			const path = normalizePath(await this.app.fileManager.getAvailablePathForAttachment(filename, daily.path));
+			const path = await this.photoPath(filename, daily);
 			if (path.includes("/")) await ensureFolder(this.app, path.slice(0, path.lastIndexOf("/")));
 			const file = await this.app.vault.createBinary(path, im.data);
 			const link = this.app.metadataCache.fileToLinktext(file, daily.path, false);

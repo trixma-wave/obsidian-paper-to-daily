@@ -197,6 +197,18 @@ window.runE2E = async () => {
 		assert(plugin.settings.openDailyAfter === false, "user choice after migration must be kept");
 	});
 
+	await test("flow: custom photo folder (created, unique names) and embed in the note", async () => {
+		const { app, run } = await setup({ photoFolder: "0000-00/Foto carta" });
+		http.handler = defaultHandler();
+		await run([await photo()]);
+		await run([await photo()]);
+		const inFolder = Array.from(app.vault.files.keys()).filter((k) => k.startsWith("0000-00/Foto carta/carta-"));
+		assert(inFolder.length === 2, `photos: ${inFolder}`);
+		assert(!Array.from(app.vault.files.keys()).some((k) => k.startsWith("Allegati/")), "used attachment folder");
+		const txt = app.vault.text(dailyPath(app));
+		for (const f of inFolder) assert(txt.includes(`![[${f.split("/").pop()}|400]]`), `embed missing for ${f}:\n${txt}`);
+	});
+
 	await test("flow: archive size 'Originale' keeps the image as sent (2400 px)", async () => {
 		const { app, run } = await setup({ archiveMaxSide: 0 });
 		http.handler = defaultHandler();

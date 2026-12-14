@@ -10,7 +10,7 @@ L'LLM corregge solo gli errori di riconoscimento: non riformula, non riassume, n
 
 **Con BRAT (consigliato, funziona anche su iPhone):**
 1. Installa **BRAT** dai plugin della community.
-2. Apri `obsidian://brat?plugin=trixma-wave/obsidian-paper-to-daily&version=1.0.3` oppure BRAT → *Add beta plugin* → `trixma-wave/obsidian-paper-to-daily`, versione `1.0.3`.
+2. Apri `obsidian://brat?plugin=trixma-wave/obsidian-paper-to-daily&version=1.0.4` oppure BRAT → *Add beta plugin* → `trixma-wave/obsidian-paper-to-daily`, versione `1.0.4`.
 3. Abilita **Paper to Daily** in Impostazioni → Plugin della community.
 
 **A mano (desktop):** scarica `main.js`, `manifest.json` e `styles.css` dalla release e copiali in `<vault>/.obsidian/plugins/paper-to-daily/`.
@@ -40,7 +40,7 @@ Le chiavi API stanno nel **Portachiavi di Obsidian** (SecretStorage, cifrato con
 
   {{image}}
   ```
-- La foto viene salvata nella cartella allegati configurata in Obsidian (`carta-AAAAMMGG-HHmmss.jpg`), in una copia ridotta (default 1600 px, ~130 KB): OCR e LLM ricevono comunque la foto a piena risoluzione.
+- La foto viene salvata nella **Cartella delle foto** scelta nelle impostazioni (vuota = cartella allegati di Obsidian) come `carta-AAAAMMGG-HHmmss.jpg`, in una copia ridotta (default 1600 px, ~130 KB): OCR e LLM ricevono comunque la foto a piena risoluzione.
 
 ## Uso
 
