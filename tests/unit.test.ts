@@ -248,6 +248,31 @@ test("OpenAI-compatible local server: no auth headers without key", async () => 
 	assert.equal(uc.length, 1);
 });
 
+test("Gemini (OpenAI-compatible): retries once on 503, then succeeds", async () => {
+	http.calls = [];
+	let n = 0;
+	http.handler = () => {
+		n++;
+		if (n === 1)
+			return { status: 503, json: [{ error: { code: 503, message: "This model is currently experiencing high demand.", status: "UNAVAILABLE" } }] };
+		return { status: 200, json: { choices: [{ message: { content: "Riunione con Marco" } }] } };
+	};
+	const out = await correctWithOpenAiCompatible("https://generativelanguage.googleapis.com/v1beta/openai", "AIzaKEY", "gemini-flash-lite-latest", corrInput);
+	assert.equal(out, "Riunione con Marco");
+	assert.equal(http.calls.length, 2);
+	assert.equal(http.calls[0].url, "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions");
+	assert.equal(http.calls[0].headers?.["Authorization"], "Bearer AIzaKEY");
+	assert.equal(http.calls[0].headers?.["api-key"], undefined, "no Azure header for Google");
+});
+
+test("Gemini array-wrapped error is shown readably after the retry fails", async () => {
+	http.handler = () => ({ status: 503, json: [{ error: { code: 503, message: "This model is currently experiencing high demand.", status: "UNAVAILABLE" } }] });
+	await assert.rejects(
+		correctWithOpenAiCompatible("https://generativelanguage.googleapis.com/v1beta/openai", "k", "m", corrInput),
+		/LLM \(503\): This model is currently experiencing high demand\./,
+	);
+});
+
 // ── Daily note resolution / creation ───────────────────
 test("daily: core plugin config, nested format, template applied, idempotent", async () => {
 	const app = makeApp({

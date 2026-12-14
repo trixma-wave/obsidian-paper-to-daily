@@ -1,5 +1,4 @@
-import { requestUrl } from "obsidian";
-import { errorMessage } from "./http";
+import { errorMessage, requestWithRetry } from "./http";
 import { PreparedImage } from "./image";
 import { OcrPage } from "./ocr";
 
@@ -77,7 +76,7 @@ export async function correctWithAnthropic(
 	}));
 	content.push({ type: "text", text: buildUserText(input) });
 
-	const res = await requestUrl({
+	const res = await requestWithRetry({
 		url: "https://api.anthropic.com/v1/messages",
 		method: "POST",
 		contentType: "application/json",
@@ -91,7 +90,6 @@ export async function correctWithAnthropic(
 			system: buildSystemPrompt(imgs.length > 0, input.highlightUncertain, input.extraInstructions),
 			messages: [{ role: "user", content }],
 		}),
-		throw: false,
 	});
 	if (res.status !== 200) throw new Error(`Anthropic (${res.status}): ${errorMessage(res)}`);
 	const blocks = (res.json?.content ?? []) as { type: string; text?: string }[];
@@ -123,7 +121,7 @@ export async function correctWithOpenAiCompatible(
 		if (/\.azure\.com/i.test(base)) headers["api-key"] = apiKey;
 	}
 
-	const res = await requestUrl({
+	const res = await requestWithRetry({
 		url: `${base}/chat/completions`,
 		method: "POST",
 		contentType: "application/json",
@@ -138,7 +136,6 @@ export async function correctWithOpenAiCompatible(
 				{ role: "user", content: userContent },
 			],
 		}),
-		throw: false,
 	});
 	if (res.status !== 200) throw new Error(`LLM (${res.status}): ${errorMessage(res)}`);
 	const text: string | undefined = res.json?.choices?.[0]?.message?.content;
