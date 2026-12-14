@@ -1,0 +1,20 @@
+{
+  "name": "paper-to-daily",
+  "version": "1.0.0",
+  "description": "Obsidian: foto di note cartacee → OCR Azure → correzione LLM → daily note",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc --noEmit -p . && node esbuild.config.mjs production",
+    "test": "node tests/build-tests.mjs && node tests/out/unit.test.cjs && python3 tests/run_e2e.py tests/out/e2e.html"
+  },
+  "author": "Valerio Turri",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "builtin-modules": "^5.5.0",
+    "esbuild": "^0.25.12",
+    "obsidian": "^1.16.0",
+    "typescript": "5.9"
+  }
+}

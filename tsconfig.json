@@ -1,0 +1,20 @@
+{
+	"compilerOptions": {
+		"module": "ESNext",
+		"target": "ES2018",
+		"moduleResolution": "node",
+		"strict": true,
+		"noImplicitAny": true,
+		"importHelpers": false,
+		"isolatedModules": true,
+		"skipLibCheck": true,
+		"lib": [
+			"DOM",
+			"ES2020"
+		],
+		"types": []
+	},
+	"include": [
+		"src/**/*.ts"
+	]
+}

@@ -1,0 +1,61 @@
+.p2d-hidden-input {
+	position: fixed;
+	left: -9999px;
+	width: 1px;
+	height: 1px;
+	opacity: 0;
+}
+
+.p2d-modal .p2d-thumbs {
+	display: flex;
+	gap: var(--size-4-2);
+	overflow-x: auto;
+	margin-bottom: var(--size-4-3);
+}
+
+.p2d-modal .p2d-thumbs img {
+	max-height: 160px;
+	border-radius: var(--radius-s);
+	border: 1px solid var(--background-modifier-border);
+	cursor: zoom-in;
+}
+
+.p2d-modal .p2d-thumbs img.p2d-zoom {
+	max-height: none;
+	max-width: 100%;
+	cursor: zoom-out;
+}
+
+.p2d-modal .p2d-text {
+	width: 100%;
+	min-height: 12em;
+	font-family: var(--font-text);
+	font-size: var(--font-ui-medium);
+	resize: vertical;
+}
+
+.p2d-modal .p2d-raw {
+	margin-top: var(--size-4-2);
+	color: var(--text-muted);
+}
+
+.p2d-modal .p2d-raw pre {
+	white-space: pre-wrap;
+	font-size: var(--font-ui-smaller);
+	max-height: 12em;
+	overflow-y: auto;
+}
+
+.p2d-modal .p2d-warning {
+	color: var(--text-warning);
+	margin-bottom: var(--size-4-2);
+}
+
+.p2d-modal .p2d-hint {
+	color: var(--text-muted);
+	margin-bottom: var(--size-4-2);
+}
+
+.p2d-daily-info {
+	padding: var(--size-4-2) 0;
+}
